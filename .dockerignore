@@ -1,0 +1,5 @@
+.git
+reports
+.auth
+__pycache__
+.venv

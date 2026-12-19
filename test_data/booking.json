@@ -1,0 +1,8 @@
+{
+  "firstname": "Asha",
+  "lastname": "Patil",
+  "totalprice": 4500,
+  "depositpaid": true,
+  "bookingdates": {"checkin": "2027-01-10", "checkout": "2027-01-14"},
+  "additionalneeds": "Breakfast"
+}
