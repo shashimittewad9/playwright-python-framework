@@ -7,8 +7,17 @@ on:
   workflow_dispatch:
     inputs:
       marker:
-        description: "pytest marker to run (smoke, regression, ui, api)"
+        description: "pytest marker to run (smoke, regression, ui, api, contract)"
         default: "regression or smoke"
+  schedule:
+    - cron: "30 2 * * *"   # every night at 8:00 IST
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
@@ -61,6 +70,23 @@ jobs:
         with:
           pattern: results-*
           merge-multiple: true
+      - name: Keep the trend from the last published report
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: last-report
+      - name: Add run details to the report
+        run: |
+          mkdir -p reports/allure-results
+          if [ -d last-report/history ]; then cp -r last-report/history reports/allure-results/; fi
+          cat > reports/allure-results/executor.json <<EOF
+          {"name": "GitHub Actions", "type": "github", "buildName": "Run ${{ github.run_number }}",
+           "buildUrl": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+           "reportName": "Playwright + Python framework"}
+          EOF
+          printf 'Base.URL=https://www.saucedemo.com\nAPI.URL=https://restful-booker.herokuapp.com\nBrowsers=chromium, firefox\nTrigger=${{ github.event_name }}\n' \
+            > reports/allure-results/environment.properties
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -73,3 +99,22 @@ jobs:
         with:
           name: allure-report
           path: allure-report
+
+  publish:
+    needs: report
+    if: always() && needs.report.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+      - name: Publish the report to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: allure-report
+          force_orphan: true
+          commit_message: "Publish Allure report for run ${{ github.run_number }}"
