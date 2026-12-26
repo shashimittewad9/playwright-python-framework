@@ -1,0 +1,2 @@
+INFO     LoginPage:base_page.py:17 Opening /
+INFO     LoginPage:login_page.py:26 Logging in as standard_user

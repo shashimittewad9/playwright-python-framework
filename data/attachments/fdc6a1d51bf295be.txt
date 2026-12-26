@@ -1,0 +1,1 @@
+INFO     InventoryPage:inventory_page.py:24 Adding Sauce Labs Backpack to cart
