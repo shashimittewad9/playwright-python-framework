@@ -1,0 +1,2 @@
+INFO     utils.api_client:api_client.py:19 Got auth token
+INFO     utils.api_client:api_client.py:26 POST /booking

@@ -1,0 +1,3 @@
+INFO     LoginPage:base_page.py:17 Opening /
+INFO     LoginPage:login_page.py:26 Logging in as standard_user
+INFO     InventoryPage:inventory_page.py:24 Adding Sauce Labs Backpack to cart
